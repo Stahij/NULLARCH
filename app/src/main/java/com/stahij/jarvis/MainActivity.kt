@@ -329,7 +329,7 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
         panel.addView(TextView(this).apply {
-            text = "МОДЕЛЬ JARVIS"
+            text = "МОДЕЛЬ NULLARCH AI"
             textSize = 21f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(cyan)
@@ -405,7 +405,7 @@ class MainActivity : Activity() {
                     if (update == null) {
                         if (manual) {
                             AlertDialog.Builder(this)
-                                .setTitle("Jarvis")
+                                .setTitle("NULLARCH AI")
                                 .setMessage("Установлена последняя доступная версия.")
                                 .setPositiveButton("Хорошо", null)
                                 .show()
@@ -415,7 +415,7 @@ class MainActivity : Activity() {
                         if (manual || prompted != update.version) {
                             prefs.edit().putString("last_update_prompted_version", update.version).apply()
                             AlertDialog.Builder(this)
-                                .setTitle("Доступно обновление Jarvis")
+                                .setTitle("Доступно обновление NULLARCH AI")
                                 .setMessage(buildString {
                                     append("Новая версия: ${update.version}.")
                                     if (update.releaseNotes.isNotBlank()) append("\n\n").append(update.releaseNotes)
@@ -445,7 +445,7 @@ class MainActivity : Activity() {
 
     private fun downloadAndInstall(update: JarvisUpdate) {
         val progress = ProgressDialog(this).apply {
-            setTitle("Обновление Jarvis ${update.version}")
+            setTitle("Обновление NULLARCH AI ${update.version}")
             setMessage("Загрузка APK…")
             setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
             max = 100
@@ -653,7 +653,7 @@ class MainActivity : Activity() {
             return
         }
         AlertDialog.Builder(this)
-            .setTitle("Загрузить мозг Jarvis")
+            .setTitle("Загрузить модель NULLARCH AI")
             .setMessage("Qwen2.5-3B-Instruct Q4_K_M. Размер около 1,93 ГБ. Модель будет храниться в памяти приложения и работать локально, без отправки запросов внешним ИИ. Для загрузки потребуется свободное место и интернет; после загрузки интернет для обычного чата не нужен.")
             .setNegativeButton("Позже", null)
             .setPositiveButton("Загрузить") { _, _ -> downloadQwenModel() }
@@ -771,7 +771,7 @@ class MainActivity : Activity() {
     private fun importModel(uri: Uri) {
         modelReady = false
         sendButton.isEnabled = false
-        status.text = "КОПИРУЮ МОДЕЛЬ В ПАМЯТЬ JARVIS..."
+        status.text = "КОПИРУЮ МОДЕЛЬ NULLARCH AI В ПАМЯТЬ..."
         executor.execute {
             try {
                 val directory = modelFile.parentFile ?: throw IllegalStateException("Нет папки моделей")
@@ -880,7 +880,7 @@ class MainActivity : Activity() {
         // never be described as a requirement for ordinary chat or local generation.
         val personaInstruction = personaPrompt(activePersona)
         val systemInstruction = """
-            Ты — Jarvis, персональный ИИ-помощник пользователя.
+            Ты — NULLARCH AI, персональный ИИ-помощник пользователя.
             Сейчас ты работаешь как локальная языковая модель внутри Android-приложения через llama.cpp.
             Обычный диалог, рассуждение и генерация ответов выполняются на устройстве и не требуют интернета.
             Не утверждай, что для обычного общения тебе обязательно нужен интернет.
@@ -1008,7 +1008,7 @@ class MainActivity : Activity() {
     private fun showPersonaPicker() {
         val options = arrayOf("Общий помощник", "Переводчик", "Программист", "Собеседник", "Флирт", "Поддержка", "Автор")
         AlertDialog.Builder(this)
-            .setTitle("Выбери роль Jarvis")
+            .setTitle("Выбери роль NULLARCH AI")
             .setSingleChoiceItems(options, options.indexOf(activePersona).coerceAtLeast(0)) { dialog, which ->
                 activePersona = options[which]
                 prefs.edit().putString("active_persona", activePersona).apply()
@@ -1034,7 +1034,7 @@ class MainActivity : Activity() {
             executor.execute {
                 try {
                     val instruction = """
-                        Ты — фоновый редактор запросов Jarvis.
+                        Ты — фоновый редактор запросов NULLARCH AI.
                         Улучши ясность и конкретность черновика пользователя, сохранив его намерение,
                         факты, ограничения, стиль и язык. Не выполняй запрос и не отвечай на него.
                         Не добавляй выдуманные детали, требования или факты.
