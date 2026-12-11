@@ -1,6 +1,6 @@
 # NULLARCH Launcher + Assistant — Architecture Decision
 
-**Status:** Agreed direction; implementation not started.  
+**Status:** Approved for implementation by project owner on 2026-12-11.  
 **Repository:** `Stahij/jarvis-android`  
 **Default branch:** `main`
 
@@ -44,9 +44,11 @@ The shared `:core` module is a library, not a third installable app. Keep it lim
 
 **Critical migration constraint:** the existing installed application identity and signing certificate must not be broken.
 
-The existing combined app contains Assistant functionality (local model, chat and history). The recommended migration is to preserve the current `com.stahij.jarvis` applicationId and its existing signing identity for **NULLARCH Assistant**, subject to verification against the actual current Gradle/manifest/release configuration before implementation.
+The existing combined app contains Assistant functionality (local model, chat and history). Preserve the current `com.stahij.jarvis.preview` applicationId for **NULLARCH Assistant**. This is the current `applicationId` in `app/build.gradle.kts` and the owner explicitly approved retaining it.
 
-NULLARCH Launcher should receive a new, distinct applicationId (provisional example: `com.stahij.nullarch.launcher`; final value must be approved before coding).
+Use `com.stahij.nullarch.launcher` for the new, distinct **NULLARCH Launcher** applicationId. This is explicitly approved by the owner.
+
+The `namespace` currently remains `com.stahij.jarvis`; do not confuse it with the installed applicationId.
 
 Do not assume Android can transfer private app data between different applicationIds. Plan and test any required export/import explicitly. Preserve the Assistant's model files, chat history, settings, update mechanism and in-place upgrade path. Never change the release keystore or signing identity casually.
 
@@ -91,12 +93,24 @@ Android may independently reclaim either process under memory pressure; the arch
 ## 7. Migration sequence (planned, not yet authorized as implementation)
 
 1. Audit the current `:app` module: applicationId, signing, data locations, local model storage, chat/history, updater, manifest and dependencies.
-2. Confirm which legacy identity and signing configuration will remain with Assistant. The current recommendation is Assistant.
+2. Preserve `com.stahij.jarvis.preview` and verify the release signing certificate against the actual release build.
 3. Extract stable IPC/data contracts into `:core` without changing runtime behavior.
 4. Create the new Launcher application module and move launcher-only UI/runtime into it. Keep the existing combined app installable during development.
 5. Create/establish the Assistant application module while preserving the legacy applicationId, signing identity and user data.
 6. Implement and test secured discovery/IPC in both directions, including companion absent, old version, stopped process and permission-denied cases.
 7. Build and test both APKs independently and together on a physical device. Verify update-over-install and data retention.
+
+### Verified release identity (2026-12-11)
+
+The `v1.9.24` release workflow run `46060305363` completed its `Verify APK signature` step successfully. `apksigner` reported a single RSA-4096 signer, APK Signature Scheme v2 valid, certificate SHA-256 `c74aac6ea4254cf327dd265a0ff48f7eb7f39a1623f3531b0d73b13607524be1`. The workflow APK SHA-256 was `0b37dc9c73cc506857358a972f02613293443e38e7ec677aef751373b5a26783`, matching the GitHub Release asset digest. This verifies the published v1.9.24 release artifact, not the APK currently installed on the owner's phone; the latter must be checked on-device before upgrade.
+
+### Data ownership and migration
+
+Assistant-owned data remains in the preserved `com.stahij.jarvis.preview` sandbox: `filesDir/models/` (GGUF files), `SharedPreferences("jarvis")` (chat/history and assistant settings), `SharedPreferences("github_secure")` plus Android Keystore alias `jarvis_github_token_v1` (encrypted GitHub token), and `SharedPreferences("jarvis_diagnostics")` (diagnostics). Keep this app ID and signing certificate unchanged so Android can retain the existing sandbox during a compatible update.
+
+Launcher-owned preferences currently live in the legacy combined app sandbox: `jarvis_atom_workspace`, `nullarch_core_lab`, and `nullarch_orbit_lab`. Because the new Launcher has a different applicationId, Android will not automatically expose these private preferences to it. Implement a one-time, authenticated migration export/import for these exact preference sets, verify imported values, and keep the legacy source values untouched until the new Launcher confirms successful import. Do not export Assistant secrets, chat history, model files, or GitHub token to Launcher.
+
+The current `allowBackup="true"` setting is not a substitute for this cross-package migration. Never assume backup/restore transfers app-private data between different applicationIds.
 8. Publish separate Play Store listings and release pipelines only after signing, package IDs and migration tests pass.
 
 ## 8. Non-negotiable guardrails
