@@ -81,7 +81,7 @@ class LauncherActivity : Activity() {
     private fun openAssistant() {
         val candidates = listOf("com.stahij.jarvis.preview", "com.stahij.jarvis.preview.debug")
         for (targetPackage in candidates) {
-            val intent = Intent().setClassName(targetPackage, "com.stahij.jarvis.ChatHubActivity")
+            val intent = Intent().setClassName(targetPackage, "com.stahij.jarvis.AssistantIpcActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             try {
                 startActivity(intent)
