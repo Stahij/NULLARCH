@@ -298,9 +298,21 @@ class AtomWorkspaceView(
         longPressConsumed = false
     }
 
-    // Android now owns interaction only; app icons are rendered in the WebGL scene.
+    // Android owns input and the small page indicator; app icons remain in WebGL.
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (pageCount <= 1 || width <= 0 || height <= 0) return
+        val radius = 3.5f * density
+        val gap = 13f * density
+        val total = (pageCount - 1) * gap
+        val centerX = width * .5f
+        val y = height - 22f * density
+        paint.style = Paint.Style.FILL
+        for (index in 0 until pageCount) {
+            paint.color = if (index == page) Color.rgb(99, 224, 255) else Color.argb(115, 150, 185, 205)
+            val r = if (index == page) radius * 1.35f else radius
+            canvas.drawCircle(centerX - total * .5f + index * gap, y, r, paint)
+        }
     }
 
     private fun isCoreAt(x: Float, y: Float): Boolean {
@@ -395,6 +407,10 @@ class AtomWorkspaceView(
                     val dx = event.x - downX
                     val dy = event.y - downY
                     val inPageGestureZone = downY >= height - 68f * density
+                    val pageIndicatorTap = touchOwner == TouchOwner.BACKGROUND &&
+                        downY >= height - 42f * density &&
+                        abs(dx) < 18f * density && abs(dy) < 18f * density &&
+                        pageCount > 1
                     val horizontalSwipe = touchOwner == TouchOwner.BACKGROUND &&
                         inPageGestureZone && abs(dx) > 42f * density && abs(dx) > abs(dy)
                     val verticalSwipe = touchOwner == TouchOwner.BACKGROUND &&
@@ -408,6 +424,13 @@ class AtomWorkspaceView(
                                 val tapIcon = items.firstOrNull { it.page == page && it.rect.contains(event.x, event.y) }
                                 if (tapIcon != null) launch(tapIcon.app) else gestureDetector.onTouchEvent(event)
                             }
+                        }
+                        pageIndicatorTap -> {
+                            val gap = 13f * density
+                            val startX = width * .5f - (pageCount - 1) * gap * .5f
+                            val tapped = (((event.x - startX) / gap).toInt()).coerceIn(0, pageCount - 1)
+                            val delta = tapped - page
+                            if (delta != 0) changePage(delta)
                         }
                         horizontalSwipe -> changePage(if (dx < 0f) 1 else -1)
                         verticalSwipe -> onOpenDrawer()
