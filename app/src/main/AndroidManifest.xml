@@ -22,12 +22,14 @@
         <activity android:name=".GitHubAccessActivity" android:exported="false" />
         <activity android:name=".OnlineKnowledgeActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
-        <activity android:name=".ChatHubActivity" android:exported="true" android:permission="com.stahij.jarvis.permission.OPEN_ASSISTANT" android:taskAffinity="com.stahij.jarvis.preview.app">
+        <activity android:name=".ChatHubActivity" android:exported="false" android:taskAffinity="com.stahij.jarvis.preview.app" />
+        <activity android:name=".AssistantEntryActivity" android:exported="true" android:taskAffinity="com.stahij.jarvis.preview.app">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".AssistantIpcActivity" android:exported="true" android:permission="com.stahij.jarvis.permission.OPEN_ASSISTANT" android:taskAffinity="com.stahij.jarvis.preview.app" />
         <receiver android:name=".InstallResultReceiver" android:enabled="true" android:exported="false" />
     </application>
 </manifest>
