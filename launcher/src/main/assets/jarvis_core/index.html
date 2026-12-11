@@ -585,6 +585,9 @@
       const workspaceRayHits = [];
       const workspaceScreen = new THREE.Vector3();
       const workspaceNdc = new THREE.Vector2();
+      const workspaceOcclusionSphere = new THREE.Sphere(new THREE.Vector3(), 1.28);
+      const workspaceOcclusionHit = new THREE.Vector3();
+      const workspaceSpriteRayDirection = new THREE.Vector3();
 
       // Процедурный атлас глифов приложений (512x512, 4x4 сетка) с мягким сферическим полем
       function createIconAtlasTexture() {
@@ -1002,7 +1005,18 @@
           const w = sprite.scale.x * pixelScale, h = sprite.scale.y * pixelScale;
           const insideViewport = sx >= -w && sx <= window.innerWidth + w &&
             sy >= -h && sy <= window.innerHeight + h;
-          positions.push({ id: node.id, x: sx, y: sy, w, h, visible: insideViewport });
+
+          // Keep Android's hit map consistent with WebGL depth testing:
+          // an icon behind the solid plasma core must not remain tappable.
+          workspaceOcclusionSphere.center.copy(coreRoot.getWorldPosition(_worldPos));
+          workspaceSpriteRayDirection.copy(viewPos).sub(camera.position);
+          const spriteDistance = workspaceSpriteRayDirection.length();
+          workspaceSpriteRayDirection.normalize();
+          workspaceRaycaster.set(camera.position, workspaceSpriteRayDirection);
+          const coreHit = workspaceRaycaster.ray.intersectSphere(workspaceOcclusionSphere, workspaceOcclusionHit);
+          const occludedByCore = coreHit !== null &&
+            coreHit.distanceTo(camera.position) < spriteDistance - 0.035;
+          positions.push({ id: node.id, x: sx, y: sy, w, h, visible: insideViewport && !occludedByCore });
         });
         if (workspaceFrame % 6 === 0 && window.AndroidLauncher &&
             typeof window.AndroidLauncher.onNodePositions === 'function') {
@@ -1195,6 +1209,10 @@
 
         coreRoot.rotation.set(state.currentRotX, state.currentRotY, 0);
         coreRoot.scale.setScalar(state.currentScale * state.labSize);
+
+        // The orbital system follows the same smoothed manual/idle rotation as
+        // the core, preserving their shared spatial relationship during drags.
+        workspaceRoot.rotation.set(0.12 + state.currentRotX, state.currentRotY, -0.035);
 
         updateOrbitalNodes(dtSec * state.currentSpeed);
         renderer.render(scene, camera);
