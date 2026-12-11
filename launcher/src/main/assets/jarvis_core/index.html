@@ -587,6 +587,7 @@
       const workspaceNdc = new THREE.Vector2();
       const workspaceOcclusionSphere = new THREE.Sphere(new THREE.Vector3(), 1.28);
       const workspaceOcclusionHit = new THREE.Vector3();
+      const workspaceCoreWorldPosition = new THREE.Vector3();
       const workspaceSpriteRayDirection = new THREE.Vector3();
 
       // Процедурный атлас глифов приложений (512x512, 4x4 сетка) с мягким сферическим полем
@@ -1008,7 +1009,7 @@
 
           // Keep Android's hit map consistent with WebGL depth testing:
           // an icon behind the solid plasma core must not remain tappable.
-          workspaceOcclusionSphere.center.copy(coreRoot.getWorldPosition(_worldPos));
+          workspaceOcclusionSphere.center.copy(coreRoot.getWorldPosition(workspaceCoreWorldPosition));
           workspaceSpriteRayDirection.copy(viewPos).sub(camera.position);
           const spriteDistance = workspaceSpriteRayDirection.length();
           workspaceSpriteRayDirection.normalize();
