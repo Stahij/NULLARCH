@@ -477,15 +477,13 @@ class LauncherActivity : Activity() {
     }
 
     private fun showCoreMenu() {
-        val options = arrayOf("Plasma Core", "Настройки и инструменты")
+        val options = arrayOf("Plasma Core", "Открыть Assistant")
         AlertDialog.Builder(this)
             .setTitle("Визуальное ядро Jarvis")
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> { if (::coreView.isInitialized) coreView.bridge.setTheme(JarvisCoreBridge.CoreTheme.PLASMA) }
-                    1 -> startActivity(Intent(this, MainActivity::class.java).apply {
-                        putExtra(MainActivity.EXTRA_TOOLS_ONLY, true)
-                    })
+                    1 -> openAssistant()
                 }
             }
             .show()
