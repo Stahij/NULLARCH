@@ -89,11 +89,11 @@ class LauncherActivity : Activity() {
             } catch (_: android.content.ActivityNotFoundException) {
                 // Try the other build variant.
             } catch (_: SecurityException) {
-                Toast.makeText(this, "Установленная версия Assistant не прошла проверку подписи.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Установленная версия NULLARCH AI не прошла проверку подписи.", Toast.LENGTH_LONG).show()
                 return
             }
         }
-        Toast.makeText(this, "NULLARCH AI не установлен. Установи Assistant отдельно.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "NULLARCH AI не установлен. Установи NULLARCH AI отдельно.", Toast.LENGTH_LONG).show()
     }
 
     private fun loadInstalledApps() {
