@@ -93,7 +93,7 @@ class LauncherActivity : Activity() {
                 return
             }
         }
-        Toast.makeText(this, "NULLARCH Assistant не установлен. Установи Assistant отдельно.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "NULLARCH AI не установлен. Установи Assistant отдельно.", Toast.LENGTH_LONG).show()
     }
 
     private fun loadInstalledApps() {
@@ -477,9 +477,9 @@ class LauncherActivity : Activity() {
     }
 
     private fun showCoreMenu() {
-        val options = arrayOf("Plasma Core", "Открыть Assistant")
+        val options = arrayOf("Plasma Core", "Открыть NULLARCH AI")
         AlertDialog.Builder(this)
-            .setTitle("Визуальное ядро Jarvis")
+            .setTitle("Визуальное ядро NULLARCH Space")
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> { if (::coreView.isInitialized) coreView.bridge.setTheme(JarvisCoreBridge.CoreTheme.PLASMA) }
@@ -633,7 +633,7 @@ class LauncherActivity : Activity() {
             .setMessage(
                 "ЯДРО\n" +
                 "• Одинарное нажатие — вернуть приложения к сохранённым позициям / возобновить движение\n" +
-                "• Двойное нажатие — открыть чат с Jarvis\n" +
+                "• Двойное нажатие — открыть ассистент NULLARCH AI\n" +
                 "• Долгое нажатие — настройки ядра\n\n" +
                 "РАБОЧИЙ СТОЛ\n" +
                 "• Свайп вверх — каталог приложений\n" +
