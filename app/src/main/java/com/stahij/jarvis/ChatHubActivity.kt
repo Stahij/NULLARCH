@@ -124,7 +124,7 @@ class ChatHubActivity : Activity() {
     private fun showChatList() {
         currentChatId = null
         val root = baseLayout()
-        root.addView(header("J A R V I S  •  ЧАТЫ", false) { showGlobalMenu() })
+        root.addView(header("N U L L A R C H  A I  •  ЧАТЫ", false) { showGlobalMenu() })
         status = TextView(this).apply {
             textSize = 11f
             setTextColor(Color.rgb(104, 160, 181))
@@ -178,7 +178,7 @@ class ChatHubActivity : Activity() {
             })
             list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
-        root.addView(button("Общее меню Jarvis") { showGlobalMenu() },
+        root.addView(button("Меню NULLARCH AI") { showGlobalMenu() },
             LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(10) })
         setContentView(root)
         loadModelIfAvailable()
@@ -196,7 +196,7 @@ class ChatHubActivity : Activity() {
             "Проверить обновления"
         )
         AlertDialog.Builder(this)
-            .setTitle("Общее меню Jarvis")
+            .setTitle("Меню NULLARCH AI")
             .setItems(items) { _, which ->
                 when (which) {
                     0 -> createChat()
@@ -272,7 +272,7 @@ class ChatHubActivity : Activity() {
             val item = chat.messages.optJSONObject(i) ?: continue
             val role = item.optString("role")
             if (role == "user" || role == "assistant") {
-                addBubble(if (role == "user") "ТЫ" else "JARVIS", item.optString("content"), role == "user")
+                addBubble(if (role == "user") "ТЫ" else "NULLARCH AI", item.optString("content"), role == "user")
             }
         }
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
