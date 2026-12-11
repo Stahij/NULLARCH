@@ -4,17 +4,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
     <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
     </queries>
-
     <application
         android:allowBackup="true"
-        android:label="NULLARCH"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_nullarch_ai"
+        android:roundIcon="@drawable/ic_nullarch_ai"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="true"
         android:supportsRtl="true">
@@ -24,10 +21,7 @@
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".ChatHubActivity" android:exported="false" android:taskAffinity="com.stahij.jarvis.preview.app" />
         <activity android:name=".AssistantEntryActivity" android:exported="true" android:taskAffinity="com.stahij.jarvis.preview.app">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
         <activity android:name=".AssistantIpcActivity" android:exported="true" android:permission="com.stahij.jarvis.permission.OPEN_ASSISTANT" android:taskAffinity="com.stahij.jarvis.preview.app" />
         <receiver android:name=".InstallResultReceiver" android:enabled="true" android:exported="false" />
