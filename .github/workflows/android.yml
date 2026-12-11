@@ -49,12 +49,14 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.13113456" "cmake;3.31.6" "build-tools;35.0.0"
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle :app:assembleDebug :launcher:assembleDebug --no-daemon
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Jarvis-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            launcher/build/outputs/apk/debug/launcher-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -124,19 +126,22 @@ jobs:
           JARVIS_STORE_PASSWORD: ${{ secrets.JARVIS_STORE_PASSWORD }}
           JARVIS_KEY_ALIAS: ${{ secrets.JARVIS_KEY_ALIAS }}
           JARVIS_KEY_PASSWORD: ${{ secrets.JARVIS_KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: gradle :app:assembleRelease :launcher:assembleRelease --no-daemon
       - name: Verify APK signature
         run: |
-          APK="app/build/outputs/apk/release/app-release.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
-          sha256sum "$APK"
           mkdir -p release
-          cp "$APK" release/Jarvis-release.apk
+          APP_APK="app/build/outputs/apk/release/app-release.apk"
+          LAUNCHER_APK="launcher/build/outputs/apk/release/launcher-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APP_APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$LAUNCHER_APK"
+          sha256sum "$APP_APK" "$LAUNCHER_APK"
+          cp "$APP_APK" release/NULLARCH-Assistant-release.apk
+          cp "$LAUNCHER_APK" release/NULLARCH-Launcher-release.apk
       - name: Upload signed release artifact
         uses: actions/upload-artifact@v4
         with:
           name: Jarvis-release-signed-${{ github.sha }}
-          path: release/Jarvis-release.apk
+          path: release/*.apk
           if-no-files-found: error
           retention-days: 30
       # Keep the release branch suffix aligned with app/build.gradle.kts versionName.
@@ -167,4 +172,4 @@ jobs:
           make_latest: true
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: release/Jarvis-release.apk
+          files: release/NULLARCH-Assistant-release.apk\n            release/NULLARCH-Launcher-release.apk
