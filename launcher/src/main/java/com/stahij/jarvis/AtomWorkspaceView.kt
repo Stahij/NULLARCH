@@ -48,7 +48,7 @@ class AtomWorkspaceView(
     private enum class TouchOwner { NONE, CORE, ICON, BACKGROUND }
 
     private data class OrbitalItem(
-        val app: LauncherApp,
+        var app: LauncherApp,
         var angle: Float,
         var orbit: Float,
         var page: Int,
@@ -169,6 +169,32 @@ class AtomWorkspaceView(
         }
         pageCount = maxOf(1, prefs.getInt("page_count_v2", 1), (items.maxOfOrNull { it.page } ?: 0) + 1)
         page = prefs.getInt("current_page_v2", 0).coerceIn(0, pageCount - 1)
+    }
+
+    /** Reconcile saved shortcuts with the current launcher activity list on return to HOME. */
+    fun syncInstalledApps(apps: List<LauncherApp>) {
+        val byId = apps.associateBy { it.packageName + "/" + it.className }
+        var changed = false
+        val iterator = items.listIterator()
+        while (iterator.hasNext()) {
+            val item = iterator.next()
+            val id = item.app.packageName + "/" + item.app.className
+            val refreshed = byId[id]
+            if (refreshed == null) {
+                iterator.remove()
+                changed = true
+            } else if (refreshed.icon !== item.app.icon || refreshed.label != item.app.label) {
+                item.app = refreshed
+                changed = true
+            }
+        }
+        if (changed) {
+            pageCount = maxOf(1, (items.maxOfOrNull { it.page } ?: 0) + 1)
+            page = page.coerceIn(0, pageCount - 1)
+            saveLayout()
+            onWorkspaceChanged()
+            invalidate()
+        }
     }
 
     fun addApp(app: LauncherApp): Boolean {
