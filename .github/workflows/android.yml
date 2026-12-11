@@ -1,4 +1,5 @@
 name: Build Jarvis Android APK
+# Release build trigger: [release-build] builds signed APK artifacts without publishing a GitHub Release.
 
 on:
   push:
