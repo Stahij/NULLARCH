@@ -12,8 +12,20 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("JARVIS_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) storeFile = file(keystorePath)
+            storePassword = System.getenv("JARVIS_STORE_PASSWORD")
+            keyAlias = System.getenv("JARVIS_KEY_ALIAS")
+            keyPassword = System.getenv("JARVIS_KEY_PASSWORD")
+        }
+    }
     buildTypes {
-        getByName("release") { isMinifyEnabled = false }
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
         getByName("debug") { applicationIdSuffix = ".debug" }
     }
     compileOptions {
