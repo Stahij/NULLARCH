@@ -51,6 +51,10 @@ class LauncherActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Re-query after returning from Settings or another app so newly installed,
+        // removed, and renamed launchable activities are reflected in the drawer.
+        loadInstalledApps()
+        if (::workspace.isInitialized) workspace.syncInstalledApps(installedApps)
         if (::coreView.isInitialized) {
             coreView.onResume()
             coreView.bridge.setOrbitConfigurations(currentOrbitConfigJson())
@@ -70,6 +74,15 @@ class LauncherActivity : Activity() {
         appOptionsDialog = null
         if (::coreView.isInitialized) coreView.onPause()
         super.onPause()
+    }
+
+    @Deprecated("Launcher HOME should remain available when Back is pressed")
+    override fun onBackPressed() {
+        // Back must not finish the HOME activity. Dialogs and sheets consume Back
+        // through Android's normal window dispatch before this callback is reached.
+        if (::workspace.isInitialized && workspace.currentPage != 0) {
+            workspace.changePage(-workspace.currentPage)
+        }
     }
 
     override fun onDestroy() {
