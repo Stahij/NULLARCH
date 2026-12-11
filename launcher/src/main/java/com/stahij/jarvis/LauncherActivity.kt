@@ -77,6 +77,25 @@ class LauncherActivity : Activity() {
         super.onDestroy()
     }
 
+
+    private fun openAssistant() {
+        val candidates = listOf("com.stahij.jarvis.preview", "com.stahij.jarvis.preview.debug")
+        for (targetPackage in candidates) {
+            val intent = Intent().setClassName(targetPackage, "com.stahij.jarvis.ChatHubActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(intent)
+                return
+            } catch (_: android.content.ActivityNotFoundException) {
+                // Try the other build variant.
+            } catch (_: SecurityException) {
+                Toast.makeText(this, "Установленная версия Assistant не прошла проверку подписи.", Toast.LENGTH_LONG).show()
+                return
+            }
+        }
+        Toast.makeText(this, "NULLARCH Assistant не установлен. Установи Assistant отдельно.", Toast.LENGTH_LONG).show()
+    }
+
     private fun loadInstalledApps() {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         @Suppress("DEPRECATION")
@@ -105,7 +124,7 @@ class LauncherActivity : Activity() {
         workspace = AtomWorkspaceView(
             this,
             installedApps,
-            onOpenChat = { startActivity(Intent(this, ChatHubActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+            onOpenChat = { openAssistant() },
             onOpenSettings = { showCoreMenu() },
             onOpenDrawer = { showAppDrawer() },
             onOpenLab = { showCoreLab() },

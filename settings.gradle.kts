@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "JarvisAndroid"
-include(":app")
+include(":app", ":launcher")

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="com.stahij.jarvis.permission.OPEN_ASSISTANT" android:protectionLevel="signature" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -21,13 +22,7 @@
         <activity android:name=".GitHubAccessActivity" android:exported="false" />
         <activity android:name=".OnlineKnowledgeActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
-        <activity android:name=".ChatHubActivity" android:exported="false" android:taskAffinity="com.stahij.jarvis.preview.app" />
-        <activity android:name=".LauncherActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="com.stahij.jarvis.preview.home">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
+        <activity android:name=".ChatHubActivity" android:exported="true" android:permission="com.stahij.jarvis.permission.OPEN_ASSISTANT" android:taskAffinity="com.stahij.jarvis.preview.app">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
