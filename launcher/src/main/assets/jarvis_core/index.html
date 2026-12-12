@@ -1244,8 +1244,10 @@
         sharedUniforms.uLabSaturation.value = state.labSaturation;
         sharedUniforms.uSurge.value = Math.sin(state.surgeValue * Math.PI);
 
+        // Core orientation changes only through a deliberate user gesture.
+        // Plasma motion remains animated in the shader; the spatial core/orbits
+        // assembly must not drift on its own while the user is configuring orbits.
         if (!state.pointerDown) {
-          state.targetRotY += dtSec * 0.14;
           state.targetRotX *= (1.0 - dtSec * 1.2);
         }
         state.currentRotX += (state.targetRotX - state.currentRotX) * Math.min(1.0, dtSec * 8.0);
@@ -1254,11 +1256,9 @@
         coreRoot.rotation.set(state.currentRotX, state.currentRotY, 0);
         coreRoot.scale.setScalar(state.currentScale * state.labSize);
 
-        // The orbital system follows the same smoothed manual/idle rotation as
-        // the core, preserving their shared spatial relationship during drags.
-        state.workspaceManualCurrentX += (state.workspaceManualTargetX - state.workspaceManualCurrentX) * Math.min(1.0, dtSec * 8.0);
-        state.workspaceManualCurrentY += (state.workspaceManualTargetY - state.workspaceManualCurrentY) * Math.min(1.0, dtSec * 8.0);
-        workspaceRoot.rotation.set(0.12 + state.workspaceManualCurrentX, state.workspaceManualCurrentY, -0.035);
+        // Keep orbital planes rigidly attached to the core. The same transform
+        // is applied to both groups, so only manual rotation moves the assembly.
+        workspaceRoot.rotation.copy(coreRoot.rotation);
 
         updateOrbitalNodes(dtSec * state.currentSpeed);
         renderer.render(scene, camera);
