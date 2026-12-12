@@ -133,8 +133,13 @@ jobs:
           mkdir -p release
           APP_APK="app/build/outputs/apk/release/app-release.apk"
           LAUNCHER_APK="launcher/build/outputs/apk/release/launcher-release.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APP_APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$LAUNCHER_APK"
+          EXPECTED_CERT_SHA256="c74aac6ea4254cf327dd265a0ff48f7eb7f39a1623f3531b0d73b13607524be1"
+          APP_CERT="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APP_APK")"
+          LAUNCHER_CERT="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$LAUNCHER_APK")"
+          printf '%s\n' "$APP_CERT"
+          printf '%s\n' "$LAUNCHER_CERT"
+          printf '%s\n' "$APP_CERT" | grep -Fqi "$EXPECTED_CERT_SHA256" || (echo "::error::Assistant APK signing certificate does not match the previously installed app." && exit 1)
+          printf '%s\n' "$LAUNCHER_CERT" | grep -Fqi "$EXPECTED_CERT_SHA256" || (echo "::error::Launcher APK signing certificate does not match the previously installed launcher." && exit 1)
           sha256sum "$APP_APK" "$LAUNCHER_APK"
           cp "$APP_APK" release/NULLARCH-Assistant-release.apk
           cp "$LAUNCHER_APK" release/NULLARCH-Launcher-release.apk
