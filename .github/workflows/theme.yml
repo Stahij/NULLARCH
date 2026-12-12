@@ -1,0 +1,49 @@
+name: Build NULLARCH Plasma Core MTZ
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "theme/build_theme.py"
+      - "theme/validate_theme.py"
+      - "theme/assets/**"
+      - ".github/workflows/theme.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-mtz:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: theme
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install image dependency
+        run: python -m pip install --upgrade pip pillow
+
+      - name: Build experimental MTZ
+        run: python build_theme.py
+
+      - name: Validate package structure
+        run: python validate_theme.py Plasma_Core_Nullarch.mtz
+
+      - name: Upload MTZ artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NULLARCH-Plasma-Core-MTZ
+          path: theme/Plasma_Core_Nullarch.mtz
+          if-no-files-found: error
+          retention-days: 14
