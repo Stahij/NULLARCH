@@ -29,7 +29,9 @@ class LauncherActivity : Activity() {
     private val orbitPrefs by lazy { getSharedPreferences("nullarch_orbit_lab", MODE_PRIVATE) }
 
     private fun currentOrbitConfigJson(): String =
-        orbitPrefs.getString("configs_fast_1", OrbitLabDialog.defaultConfigJson()) ?: OrbitLabDialog.defaultConfigJson()
+        orbitPrefs.getString("configs_fast_2", null)
+            ?: orbitPrefs.getString("configs_fast_1", null)
+            ?: OrbitLabDialog.defaultConfigJson()
 
     private fun showOrbitLab() {
         OrbitLabDialog(
