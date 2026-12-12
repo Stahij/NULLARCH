@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural validation for the experimental NULLARCH MTZ package."""
+"""Structural validation for the experimental NULLARCH MTZ package."""\n# CI smoke-test trigger: keep validation isolated from Android APK builds.
 from __future__ import annotations
 
 import sys
