@@ -515,7 +515,6 @@
         { name: 'diagonal-right', rotationX: 83, rotationY: 50, rotationZ: 40, speedRadPerSec: 0.300, radius: 1.67, visible: true },
         { name: 'diagonal-left', rotationX: 83, rotationY: -45, rotationZ: 19, speedRadPerSec: 0.257, radius: 1.62, visible: true }
       ];
-      const workspaceOrbitPhases = [0, 0, 0, 0];
       let orbitPreviewEnabled = false;
       function createOrbitPreview(config) {
         const points = [];
@@ -547,7 +546,9 @@
           config.group.add(config.orbitLine);
         }
       }
-      const workspacePlaneGroups = ORBIT_PLANE_CONFIG.map(config => {
+      let workspacePlaneGroups = [];
+      let workspaceOrbitPhases = [];
+      function makeWorkspacePlane(config) {
         const group = new THREE.Group();
         group.name = 'workspace-orbit-plane-' + config.name;
         group.rotation.set(
@@ -557,11 +558,46 @@
         );
         workspaceRoot.add(group);
         return { ...config, group, orbitLine: null };
-      });
+      }
+      function ensureWorkspacePlaneCount(requestedCount) {
+        const count = THREE.MathUtils.clamp(Math.floor(Number(requestedCount) || 4), 1, 8);
+        while (workspacePlaneGroups.length > count) {
+          const removed = workspacePlaneGroups.pop();
+          if (removed.orbitLine) {
+            removed.group.remove(removed.orbitLine);
+            removed.orbitLine.geometry.dispose();
+            removed.orbitLine.material.dispose();
+          }
+          workspaceRoot.remove(removed.group);
+          workspaceOrbitPhases.pop();
+        }
+        while (workspacePlaneGroups.length < count) {
+          const index = workspacePlaneGroups.length;
+          const base = ORBIT_PLANE_CONFIG[index % ORBIT_PLANE_CONFIG.length];
+          const cycle = Math.floor(index / ORBIT_PLANE_CONFIG.length);
+          workspacePlaneGroups.push(makeWorkspacePlane({
+            ...base,
+            name: index < ORBIT_PLANE_CONFIG.length ? base.name : 'orbit-' + (index + 1),
+            rotationY: base.rotationY + cycle * 27,
+            rotationZ: base.rotationZ - cycle * 19
+          }));
+          workspaceOrbitPhases.push(0);
+        }
+        workspaceSprites.forEach((entry, index) => {
+          const nextPlaneIndex = index % workspacePlaneGroups.length;
+          if (entry.planeIndex !== nextPlaneIndex) {
+            workspacePlaneGroups[entry.planeIndex]?.group.remove(entry.sprite);
+            workspacePlaneGroups[nextPlaneIndex].group.add(entry.sprite);
+            entry.planeIndex = nextPlaneIndex;
+          }
+        });
+      }
+      ensureWorkspacePlaneCount(ORBIT_PLANE_CONFIG.length);
       function applyOrbitConfigurations(json) {
         let input;
         try { input = typeof json === 'string' ? JSON.parse(json) : json; } catch (_) { return false; }
-        if (!Array.isArray(input)) return false;
+        if (!Array.isArray(input) || input.length < 1 || input.length > 8) return false;
+        ensureWorkspacePlaneCount(input.length);
         workspacePlaneGroups.forEach((config, index) => {
           const item = input[index];
           if (!item) return;
@@ -1369,7 +1405,14 @@
           ribbonsGeo.dispose(); ribbonsMat.dispose();
           bgParticleGeo.dispose(); bgParticleMat.dispose();
           disposeWorkspaceSprites();
-          workspacePlaneGroups.forEach(plane => workspaceRoot.remove(plane.group));
+          workspacePlaneGroups.forEach(plane => {
+            if (plane.orbitLine) {
+              plane.group.remove(plane.orbitLine);
+              plane.orbitLine.geometry.dispose();
+              plane.orbitLine.material.dispose();
+            }
+            workspaceRoot.remove(plane.group);
+          });
           glyphPlaneGeo.dispose(); glyphInstancedGeo.dispose(); glyphMat.dispose();
           swarmGeo.dispose(); swarmMat.dispose();
           iconAtlasTex.dispose();
