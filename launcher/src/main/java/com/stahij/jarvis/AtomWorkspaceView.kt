@@ -97,26 +97,27 @@ class AtomWorkspaceView(
         override fun onDown(e: MotionEvent): Boolean = true
 
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            val onIcon = items.any { it.page == page && it.rect.contains(e.x, e.y) }
-            if (!onIcon && isCoreAt(e.x, e.y)) toggleMotion()
+            if (isCoreAt(e.x, e.y)) toggleMotion()
             return true
         }
 
         override fun onDoubleTap(e: MotionEvent): Boolean {
-            val onIcon = items.any { it.page == page && it.rect.contains(e.x, e.y) }
-            if (!onIcon && isCoreAt(e.x, e.y)) onOpenChat()
+            if (isCoreAt(e.x, e.y)) onOpenChat()
             return true
         }
 
         override fun onLongPress(e: MotionEvent) {
+            // A gesture that began on the core remains owned by the core.
+            if (isCoreAt(downX, downY)) {
+                longPressConsumed = true
+                onOpenSettings()
+                return
+            }
             val appItem = items.firstOrNull { it.page == page && it.rect.contains(e.x, e.y) }
             if (appItem != null) {
                 longPressConsumed = true
                 iconOptionsOpened = true
                 onAppOptions(appItem.app)
-            } else if (isCoreAt(e.x, e.y)) {
-                longPressConsumed = true
-                onOpenSettings()
             }
         }
 
@@ -446,10 +447,9 @@ class AtomWorkspaceView(
                         downX < width * .38f
                     when {
                         touchOwner == TouchOwner.CORE -> {
-                            if (!movedSinceDown) {
-                                val tapIcon = items.firstOrNull { it.page == page && it.rect.contains(event.x, event.y) }
-                                if (tapIcon != null) launch(tapIcon.app) else gestureDetector.onTouchEvent(event)
-                            }
+                            // Ownership is decided on ACTION_DOWN. Never re-hit-test
+                            // icons on ACTION_UP: an icon behind the core cannot launch.
+                            if (!movedSinceDown) gestureDetector.onTouchEvent(event)
                         }
                         pageIndicatorTap -> {
                             val gap = 13f * density
