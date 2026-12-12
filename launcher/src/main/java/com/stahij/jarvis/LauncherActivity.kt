@@ -49,6 +49,25 @@ class LauncherActivity : Activity() {
         window.navigationBarDividerColor = Color.TRANSPARENT
         loadInstalledApps()
         buildWorkspace()
+        // Ask Android's native Home-role controller to offer NULLARCH Space
+        // as the default launcher on first start after installation.
+        window.decorView.post { requestHomeRoleIfNeeded() }
+    }
+
+    private fun requestHomeRoleIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return
+        val roleManager = getSystemService(android.app.role.RoleManager::class.java) ?: return
+        if (!roleManager.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) return
+        if (roleManager.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) return
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(
+                roleManager.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME),
+                4101
+            )
+        } catch (error: Exception) {
+            android.util.Log.w("NULLARCH", "Unable to request the Android Home role", error)
+        }
     }
 
     override fun onResume() {
