@@ -373,9 +373,11 @@ class AtomWorkspaceView(
                 val hitIcon = items.firstOrNull { it.page == page && it.rect.contains(event.x, event.y) }
                 // Core owns drags inside its visible hit area; nearby/overlapping
                 // orbital labels must not steal a rotation gesture.
+                // The WebGL hit map contains only currently visible, non-occluded icons.
+                // Let a visible icon win; icons hidden behind the core are absent from this map.
                 touchOwner = when {
-                    isCoreAt(event.x, event.y) -> TouchOwner.CORE
                     hitIcon != null -> TouchOwner.ICON
+                    isCoreAt(event.x, event.y) -> TouchOwner.CORE
                     else -> TouchOwner.BACKGROUND
                 }
                 if (touchOwner == TouchOwner.ICON) selected = hitIcon
