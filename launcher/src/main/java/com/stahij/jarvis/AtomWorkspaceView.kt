@@ -284,8 +284,13 @@ class AtomWorkspaceView(
                         // WebView reports CSS pixels; MotionEvent uses Android physical pixels.
                         val x = node.optDouble("x", -1000.0).toFloat() * density
                         val y = node.optDouble("y", -1000.0).toFloat() * density
-                        val w = (node.optDouble("w", 0.0).toFloat() * density).coerceIn(24f * density, 140f * density)
-                        val h = (node.optDouble("h", 0.0).toFloat() * density).coerceIn(28f * density, 170f * density)
+                        // The rendered glyph is visually compact, but the launcher
+                        // hit target must remain comfortably tappable on a phone.
+                        // Keep its center aligned with WebGL and enforce a 48dp minimum.
+                        val w = maxOf(node.optDouble("w", 0.0).toFloat() * density, 48f * density)
+                            .coerceAtMost(140f * density)
+                        val h = maxOf(node.optDouble("h", 0.0).toFloat() * density, 48f * density)
+                            .coerceAtMost(170f * density)
                         item.rect.set(x - w * .5f, y - h * .5f, x + w * .5f, y + h * .5f)
                     }
                 }
