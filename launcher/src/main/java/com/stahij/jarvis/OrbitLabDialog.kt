@@ -50,6 +50,8 @@ class OrbitLabDialog(
         Orbit("Диагональ влево", 83f, -45f, 19f, 1.62f, .481875f, true)
     )
     private val orbits = mutableListOf<Orbit>()
+    private val minOrbitCount = 1
+    private val maxOrbitCount = 8
     private val dialog = Dialog(context)
     private lateinit var tabs: LinearLayout
     private lateinit var controls: LinearLayout
@@ -117,16 +119,22 @@ class OrbitLabDialog(
         orbits.clear()
         try {
             val array = JSONArray(raw)
-            if (array.length() == 4) {
-                defaults.forEachIndexed { i, d ->
+            if (array.length() in minOrbitCount..maxOrbitCount) {
+                for (i in 0 until array.length()) {
+                    val base = defaults[i % defaults.size]
+                    val generated = if (i < defaults.size) base.copy() else base.copy(
+                        name = "Орбита ${i + 1}",
+                        y = (base.y + 27f * (i / defaults.size)).let { if (it > 180f) it - 360f else it },
+                        z = (base.z - 19f * (i / defaults.size)).let { if (it < -180f) it + 360f else it }
+                    )
                     val j = array.optJSONObject(i) ?: JSONObject()
-                    orbits.add(d.copy(
-                        x = j.optDouble("rotationX", d.x.toDouble()).toFloat().coerceIn(-180f, 180f),
-                        y = j.optDouble("rotationY", d.y.toDouble()).toFloat().coerceIn(-180f, 180f),
-                        z = j.optDouble("rotationZ", d.z.toDouble()).toFloat().coerceIn(-180f, 180f),
-                        radius = j.optDouble("radius", d.radius.toDouble()).toFloat().coerceIn(.60f, 2.80f),
-                        speed = j.optDouble("speedRadPerSec", d.speed.toDouble()).toFloat().coerceIn(-.5625f, .5625f),
-                        visible = j.optBoolean("visible", false)
+                    orbits.add(generated.copy(
+                        x = j.optDouble("rotationX", generated.x.toDouble()).toFloat().coerceIn(-180f, 180f),
+                        y = j.optDouble("rotationY", generated.y.toDouble()).toFloat().coerceIn(-180f, 180f),
+                        z = j.optDouble("rotationZ", generated.z.toDouble()).toFloat().coerceIn(-180f, 180f),
+                        radius = j.optDouble("radius", generated.radius.toDouble()).toFloat().coerceIn(.60f, 2.80f),
+                        speed = j.optDouble("speedRadPerSec", generated.speed.toDouble()).toFloat().coerceIn(-.5625f, .5625f),
+                        visible = j.optBoolean("visible", generated.visible)
                     ))
                 }
                 return
@@ -191,6 +199,44 @@ class OrbitLabDialog(
             text = "Настрой плоскость • изменения сразу применяются • сохраняются автоматически"
             textSize = 10f; setTextColor(Color.rgb(132, 160, 181)); setPadding(0, 0, 0, dp(8))
         })
+        val orbitCountRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val countLabel = TextView(context).apply {
+            textSize = 10f; setTextColor(Color.rgb(210, 230, 242))
+        }
+        fun updateCountLabel() { countLabel.text = "КОЛИЧЕСТВО ОРБИТ: ${orbits.size}/$maxOrbitCount" }
+        fun countButton(label: String, delta: Int): TextView = TextView(context).apply {
+            text = label; textSize = 18f; gravity = Gravity.CENTER; setTextColor(cyan)
+            background = GradientDrawable().apply { setColor(Color.rgb(9, 25, 42)); cornerRadius = dp(8).toFloat() }
+            setOnClickListener {
+                val next = (orbits.size + delta).coerceIn(minOrbitCount, maxOrbitCount)
+                if (next != orbits.size) {
+                    if (delta > 0) {
+                        val i = orbits.size
+                        val base = defaults[i % defaults.size]
+                        orbits.add(base.copy(
+                            name = "Орбита ${i + 1}",
+                            y = (base.y + 27f * (i / defaults.size)).let { if (it > 180f) it - 360f else it },
+                            z = (base.z - 19f * (i / defaults.size)).let { if (it < -180f) it + 360f else it }
+                        ))
+                        selected = i
+                    } else {
+                        orbits.removeAt(orbits.lastIndex)
+                        selected = selected.coerceAtMost(orbits.lastIndex)
+                    }
+                    changed()
+                    updateCountLabel()
+                    renderOrbit(selected)
+                }
+            }
+        }
+        orbitCountRow.addView(countLabel, LinearLayout.LayoutParams(0, dp(34), 1f))
+        orbitCountRow.addView(countButton("−", -1), LinearLayout.LayoutParams(dp(42), dp(34)))
+        orbitCountRow.addView(countButton("+", 1), LinearLayout.LayoutParams(dp(42), dp(34)).apply { marginStart = dp(6) })
+        body.addView(orbitCountRow)
+        updateCountLabel()
         tabs = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         body.addView(tabs, LinearLayout.LayoutParams(-1, dp(42)))
         controls = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(6), 0, dp(6)) }
@@ -219,7 +265,7 @@ class OrbitLabDialog(
             text = "СБРОС"; textSize = 10f; setTextColor(Color.rgb(170, 192, 210)); gravity = Gravity.CENTER
             setPadding(dp(8), dp(10), dp(8), dp(10))
             setOnClickListener {
-                orbits[selected] = defaults[selected].copy()
+                orbits[selected] = defaults[selected % defaults.size].copy()
                 changed(); renderOrbit(selected)
             }
         })
@@ -237,9 +283,9 @@ class OrbitLabDialog(
     }
 
     private fun renderOrbit(index: Int) {
-        selected = index.coerceIn(0, 3)
+        selected = index.coerceIn(0, orbits.lastIndex)
         tabs.removeAllViews()
-        defaults.indices.forEach { i ->
+        orbits.indices.forEach { i ->
             tabs.addView(TextView(context).apply {
                 text = (i + 1).toString(); textSize = 14f; gravity = Gravity.CENTER
                 setTextColor(if (i == selected) Color.WHITE else Color.rgb(127, 165, 190))
@@ -353,7 +399,7 @@ class OrbitLabDialog(
         coordinates.text = "X " + o.x.toInt() + "°  Y " + o.y.toInt() + "°  Z " + o.z.toInt() +
             "°\nR " + String.format(Locale.US, "%.2f", o.radius) +
             "  ω " + String.format(Locale.US, "%+.3f", o.speed) + " rad/s\n" +
-            "Плоскость " + (selected + 1) + "/4 • preview " + if (o.visible) "ON" else "OFF"
+            "Плоскость " + (selected + 1) + "/" + orbits.size + " • preview " + if (o.visible) "ON" else "OFF"
     }
 
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
