@@ -45,7 +45,7 @@ def main() -> int:
         for name in sorted(REQUIRED):
             if name.endswith(".jpg"):
                 data = archive.read(name)
-                if not data.startswith(b"\\xff\\xd8\\xff"):
+                if not data.startswith(b"\xff\xd8\xff"):
                     raise SystemExit(f"FAIL: not a JPEG image: {name}")
 
     print("PASS: MTZ is a readable ZIP archive.")
