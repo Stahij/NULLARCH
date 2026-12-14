@@ -5,8 +5,62 @@ on:
   push:
     branches: [ "main", "preview/**", "release/**", "release-signing-bootstrap", "feature/**" ]
     tags: [ "v*" ]
+    # APK builds run only when Android app or build configuration changes.
+    # Tag pushes remain release triggers; GitHub does not apply path filters to tags.
+    paths:
+      - "app/**"
+      - "launcher/**"
+      - "gradle/**"
+      - "buildSrc/**"
+      - "build.gradle"
+      - "build.gradle.kts"
+      - "settings.gradle"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - "gradlew.bat"
+      - "**/*.gradle"
+      - "**/*.gradle.kts"
+      - "**/AndroidManifest.xml"
+      - "**/CMakeLists.txt"
+      - "**/*.kt"
+      - "**/*.java"
+      - "**/*.aidl"
+      - "**/*.cpp"
+      - "**/*.c"
+      - "**/*.h"
+      - "**/*.hpp"
+      - "**/*.xml"
+      - "**/*.pro"
+      - "**/*.properties"
   pull_request:
     branches: [ "feature/qwen-2.5-3b-instruct", "release/v1.5.5" ]
+    paths:
+      - "app/**"
+      - "launcher/**"
+      - "gradle/**"
+      - "buildSrc/**"
+      - "build.gradle"
+      - "build.gradle.kts"
+      - "settings.gradle"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - "gradlew.bat"
+      - "**/*.gradle"
+      - "**/*.gradle.kts"
+      - "**/AndroidManifest.xml"
+      - "**/CMakeLists.txt"
+      - "**/*.kt"
+      - "**/*.java"
+      - "**/*.aidl"
+      - "**/*.cpp"
+      - "**/*.c"
+      - "**/*.h"
+      - "**/*.hpp"
+      - "**/*.xml"
+      - "**/*.pro"
+      - "**/*.properties"
   workflow_dispatch:
     inputs:
       build_release:
